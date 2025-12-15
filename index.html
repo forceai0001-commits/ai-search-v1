@@ -1,0 +1,694 @@
+﻿<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Sheets AI 智慧搜尋系統｜教學指南</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --google-blue: #4285F4;
+            --google-red: #EA4335;
+            --google-yellow: #FBBC05;
+            --google-green: #34A853;
+            --gray-50: #F8F9FA;
+            --gray-100: #F1F3F4;
+            --gray-200: #E8EAED;
+            --gray-700: #5F6368;
+            --gray-900: #202124;
+            --sidebar-width: 280px;
+        }
+
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+
+        body {
+            font-family: 'Noto Sans TC', 'Google Sans', sans-serif;
+            background-color: var(--gray-50);
+            color: var(--gray-900);
+            display: flex;
+            min-height: 100vh;
+        }
+
+
+        /* --- Sidebar Navigation --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: #fff;
+            border-right: 1px solid var(--gray-200);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+
+        .brand {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+
+        .brand-logo {
+            font-family: 'Google Sans', sans-serif;
+            font-size: 20px;
+            font-weight: 500;
+            color: var(--gray-700);
+        }
+
+
+        .brand-logo span {
+            color: var(--google-blue);
+            font-weight: 700;
+        }
+
+
+        .nav-links {
+            list-style: none;
+            padding: 16px 0;
+        }
+
+
+        .nav-item {
+            display: block;
+        }
+
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 24px;
+            text-decoration: none;
+            color: var(--gray-700);
+            font-weight: 500;
+            font-size: 14px;
+            border-radius: 0 24px 24px 0;
+            margin-right: 16px;
+            transition: background 0.2s;
+        }
+
+
+        .nav-link:hover {
+            background-color: var(--gray-100);
+        }
+
+
+        .nav-link.active {
+            background-color: #E8F0FE; /* Light Blue */
+            color: var(--google-blue);
+        }
+
+
+        .nav-icon {
+            margin-right: 16px;
+            width: 24px;
+            text-align: center;
+        }
+
+
+        /* --- Main Content --- */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 32px 48px;
+            max-width: 1200px;
+        }
+
+
+        header {
+            margin-bottom: 40px;
+        }
+
+
+        h1 {
+            font-family: 'Google Sans', sans-serif;
+            font-size: 36px;
+            margin-bottom: 16px;
+            color: var(--gray-900);
+        }
+
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+        .badge-blue { background: #E8F0FE; color: var(--google-blue); }
+
+
+        .meta-info {
+            color: var(--gray-700);
+            font-size: 14px;
+            display: flex;
+            gap: 24px;
+            margin-top: 8px;
+        }
+
+
+        /* --- Sections & Cards --- */
+        section {
+            margin-bottom: 48px;
+            scroll-margin-top: 20px;
+        }
+
+
+        .section-title {
+            font-family: 'Google Sans', sans-serif;
+            font-size: 24px;
+            color: var(--google-blue);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 24px;
+            background: var(--google-blue);
+            margin-right: 12px;
+            border-radius: 2px;
+        }
+
+
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
+            margin-bottom: 24px;
+            border: 1px solid transparent;
+        }
+
+
+        .card h3 {
+            font-size: 18px;
+            margin-bottom: 12px;
+            color: var(--gray-900);
+        }
+
+
+        .card p {
+            font-size: 15px;
+            line-height: 1.6;
+            color: var(--gray-700);
+            margin-bottom: 16px;
+        }
+
+
+        /* --- Components --- */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+
+        .step-list {
+            list-style: none;
+            counter-reset: step-counter;
+        }
+
+
+        .step-item {
+            position: relative;
+            padding-left: 48px;
+            margin-bottom: 24px;
+        }
+
+
+        .step-item::before {
+            counter-increment: step-counter;
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 32px;
+            height: 32px;
+            background-color: var(--google-blue);
+            color: #fff;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 32px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+
+        .code-block {
+            background-color: #282c34;
+            color: #abb2bf;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            margin: 16px 0;
+            border-left: 4px solid var(--google-green);
+        }
+
+
+        .keyword { color: #c678dd; }
+        .function { color: #61afef; }
+        .string { color: #98c379; }
+        .comment { color: #5c6370; font-style: italic; }
+
+
+        .callout {
+            padding: 16px;
+            border-radius: 8px;
+            margin: 16px 0;
+            font-size: 14px;
+            display: flex;
+            align-items: start;
+        }
+        .callout-warning { background-color: #FEF7E0; color: #B06000; border-left: 4px solid var(--google-yellow); }
+        .callout-danger { background-color: #FCE8E6; color: #C5221F; border-left: 4px solid var(--google-red); }
+        .callout-success { background-color: #E6F4EA; color: #137333; border-left: 4px solid var(--google-green); }
+
+
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-right: 8px;
+            border: 1px solid #ddd;
+        }
+
+
+        /* --- Footer --- */
+        footer {
+            margin-top: 60px;
+            padding-top: 24px;
+            border-top: 1px solid var(--gray-200);
+            text-align: center;
+            color: var(--gray-700);
+            font-size: 13px;
+        }
+
+
+        /* --- Mobile Toggle --- */
+        .menu-toggle {
+            display: none;
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            background: var(--google-blue);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 50%;
+            z-index: 200;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            cursor: pointer;
+        }
+
+
+        /* --- Responsive --- */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 24px;
+            }
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            .menu-toggle {
+                display: block;
+            }
+            h1 { font-size: 28px; }
+        }
+    </style>
+</head>
+<body>
+
+
+    <!-- Mobile Menu Button -->
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-logo"><span>AI</span> Search Lab</div>
+        </div>
+        <ul class="nav-links">
+            <li class="nav-item">
+                <a href="#intro" class="nav-link active">
+                    <span class="nav-icon">💡</span> 系統簡介
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#arch" class="nav-link">
+                    <span class="nav-icon">🏗️</span> 系統架構
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#setup" class="nav-link">
+                    <span class="nav-icon">⚙️</span> 環境準備
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#operation" class="nav-link">
+                    <span class="nav-icon">🎮</span> 操作流程
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#code-check" class="nav-link">
+                    <span class="nav-icon">🛠️</span> 程式碼修正
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#troubleshoot" class="nav-link">
+                    <span class="nav-icon">🚑</span> 排錯指南
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#deploy" class="nav-link">
+                    <span class="nav-icon">🚀</span> 部署與分享
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        
+        <!-- Header -->
+        <header>
+            <span class="badge badge-blue">2025 新尖兵教材</span>
+            <h1>Google Sheets AI 智慧搜尋系統</h1>
+            <p style="font-size: 18px; color: var(--gray-700);">打造你的第一個 RAG（檢索增強生成）雛形，讓 Excel 聽懂人話。</p>
+            <div class="meta-info">
+                <span>講師：Force Cheng</span>
+                <span>單位：宏大職訓中心</span>
+                <span>更新：2025/12/16</span>
+            </div>
+        </header>
+
+
+        <!-- 1. Intro -->
+        <section id="intro">
+            <h2 class="section-title">這是什麼？</h2>
+            <div class="card">
+                <p>這是一個基於 Google Sheets + Apps Script 的微型搜尋引擎。它解決了傳統 Excel 只能「精準對字」的痛點，引入 Gemini AI 來達成「語意理解」。</p>
+                <div class="grid-2">
+                    <div style="background: #E8F0FE; padding: 16px; border-radius: 8px;">
+                        <h3 style="color: var(--google-blue);">🔍 傳統搜尋 (DB Mode)</h3>
+                        <p style="margin:0; font-size:13px;">類似 SQL 的 <code>LIKE %keyword%</code>。<br>優點：快、免費、可解釋。<br>缺點：搜「好喝」找不到「綠茶」。</p>
+                    </div>
+                    <div style="background: #FCE8E6; padding: 16px; border-radius: 8px;">
+                        <h3 style="color: var(--google-red);">✨ AI 混合模式 (Hybrid)</h3>
+                        <p style="margin:0; font-size:13px;">結合 DB 初篩 + AI 重排 (Rerank)。<br>優點：懂語意、懂推薦、能摘要。<br>缺點：需要 Token、速度稍慢。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- 2. Architecture -->
+        <section id="arch">
+            <h2 class="section-title">系統架構圖</h2>
+            <div class="card" style="text-align: center;">
+                <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px; font-family: 'Google Sans';">
+                    
+                    <!-- Node 1 -->
+                    <div style="border: 2px solid var(--google-blue); padding: 16px; border-radius: 8px; width: 140px;">
+                        <div style="font-weight: bold; color: var(--google-blue);">UI_Search</div>
+                        <div style="font-size: 12px; color: #666;">前端控制台</div>
+                    </div>
+
+
+                    <div style="font-size: 20px; color: #999;">➜</div>
+
+
+                    <!-- Node 2 -->
+                    <div style="border: 2px solid var(--google-green); padding: 16px; border-radius: 8px; width: 140px; background: #E6F4EA;">
+                        <div style="font-weight: bold; color: var(--google-green);">Code.gs</div>
+                        <div style="font-size: 12px; color: #666;">Apps Script 邏輯</div>
+                    </div>
+
+
+                    <div style="font-size: 20px; color: #999;">➜</div>
+
+
+                    <!-- Node 3 Group -->
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <div style="border: 2px solid var(--google-yellow); padding: 10px; border-radius: 8px; width: 140px;">
+                            <div style="font-weight: bold; color: #B06000;">DB_Items</div>
+                            <div style="font-size: 12px; color: #666;">試算表資料庫</div>
+                        </div>
+                        <div style="border: 2px solid var(--google-red); padding: 10px; border-radius: 8px; width: 140px;">
+                            <div style="font-weight: bold; color: var(--google-red);">Gemini API</div>
+                            <div style="font-size: 12px; color: #666;">Google AI 模型</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 24px; text-align: left; background: #f1f3f4; padding: 16px; border-radius: 4px; font-size: 13px;">
+                    <strong>流程解析：</strong>
+                    <ol style="margin-left: 20px; margin-top: 8px;">
+                        <li>使用者在 <code>UI_Search</code> 輸入需求（例如：想找無糖茶）。</li>
+                        <li><code>Code.gs</code> 接收指令，先去 <code>DB_Items</code> 撈取所有相關資料。</li>
+                        <li>如果是混合模式，將撈到的資料打包，傳送給 <code>Gemini API</code>。</li>
+                        <li>AI 進行閱讀、評分、撰寫推薦理由，回傳 JSON。</li>
+                        <li><code>Code.gs</code> 將結果格式化，寫回 <code>UI_Search</code>。</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- 3. Setup -->
+        <section id="setup">
+            <h2 class="section-title">環境準備 (Setup)</h2>
+            <div class="card">
+                <ol class="step-list">
+                    <li class="step-item">
+                        <strong>建立副本與初始化</strong>
+                        <p>開啟 Google Sheet 範本，點擊選單列的「擴充功能」→「Apps Script」。執行 <code>initAll</code> 函式以建立必要的 Sheet。</p>
+                    </li>
+                    <li class="step-item">
+                        <strong>設定 API Key (資安重點)</strong>
+                        <div class="callout callout-danger">
+                            <span>⚠️ <strong>嚴禁明碼：</strong> 絕對不要將 API Key 直接貼在程式碼編輯器中！</span>
+                        </div>
+                        <p>請依序操作：</p>
+                        <ul style="margin-left: 20px; margin-bottom: 12px;">
+                            <li>在 Apps Script 左側點擊「專案設定」(齒輪圖示)。</li>
+                            <li>滑到最下方「指令碼屬性 (Script Properties)」。</li>
+                            <li>新增屬性：名稱 <code>GEMINI_API_KEY</code>，值為你的 <code>AIza...</code> 金鑰。</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+
+        <!-- 4. Operation -->
+        <section id="operation">
+            <h2 class="section-title">操作流程</h2>
+            <div class="card">
+                <h3>🛠 自助佈置按鈕</h3>
+                <p>我們不寫死按鈕，讓你自己學會綁定。請執行選單中的「自助按鈕說明」，系統會生成一張 <code>HELP_ButtonGuide</code> 表，照著做即可。</p>
+                <div class="code-block">
+                    <span class="comment">// 常用的綁定函式名 (複製貼上即可)</span><br>
+                    <span class="keyword">runSearch_DB</span>       <span class="comment">// 傳統搜尋 (速度快)</span><br>
+                    <span class="keyword">runSearch_HYBRID</span>   <span class="comment">// 混合搜尋 (最推薦)</span><br>
+                    <span class="keyword">clearResultsUI</span>     <span class="comment">// 清空畫面</span>
+                </div>
+                
+                <h3 style="margin-top: 24px;">🎮 測試情境</h3>
+                <div class="grid-2">
+                    <div>
+                        <strong>情境 A：找關鍵字</strong>
+                        <p style="font-size: 13px;">輸入「綠茶」→ 點擊 <code>runSearch_DB</code>。<br>結果：出現所有含「綠茶」的項目。</p>
+                    </div>
+                    <div>
+                        <strong>情境 B：模糊需求</strong>
+                        <p style="font-size: 13px;">輸入「我想找適合熬夜喝的」→ 點擊 <code>runSearch_HYBRID</code>。<br>結果：AI 推薦「咖啡」、「B群」，並告訴你為什麼。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- 5. Code Patch (Important) -->
+        <section id="code-check">
+            <h2 class="section-title">程式碼修正 (Critical Patch)</h2>
+            <div class="card">
+                <div class="callout callout-warning">
+                    <span>💡 <strong>助教筆記：</strong> 原始程式碼在「查無結果」時會報錯，且 AI 有時會回傳 Markdown 符號導致解析失敗。請務必套用以下修正。</span>
+                </div>
+
+
+                <h3>1. 安全寫入函式 (避免空陣列報錯)</h3>
+                <p>請替換原有的 <code>saveResultsToUI</code> 函式：</p>
+                <div class="code-block">
+<span class="keyword">function</span> <span class="function">saveResultsToUI</span>(results, timeMs, modelName, tokenUsage = 0) {
+  <span class="comment">// ...前段省略...</span>
+  
+  <span class="comment">// 防呆：如果沒結果，就提早結束，不執行 setValues</span>
+  <span class="keyword">if</span> (!results || results.length === 0) {
+    SpreadsheetApp.getActive().toast(<span class="string">"⚠️ 查無符合資料"</span>, <span class="string">"系統提示"</span>);
+    sheet.getRange(startRow, 1).setValue(<span class="string">"（查無符合條件的資料...）"</span>);
+    <span class="keyword">return</span>; <span class="comment">// 重點：這裡要 return 阻斷</span>
+  }
+
+
+  <span class="comment">// ...後段執行寫入...</span>
+}
+                </div>
+
+
+                <h3>2. JSON 清洗函式 (AI 容錯)</h3>
+                <p>Gemini 有時會回傳 <code>```json</code> 開頭的字串，導致 <code>JSON.parse</code> 失敗。請加入此函式：</p>
+                <div class="code-block">
+<span class="keyword">function</span> <span class="function">cleanAndParseJson</span>(text) {
+  <span class="keyword">if</span> (!text) <span class="keyword">return</span> [];
+  <span class="comment">// 去除 Markdown 標記</span>
+  <span class="keyword">let</span> cleanText = text.replace(/```json/g, <span class="string">""</span>).replace(/```/g, <span class="string">""</span>).trim();
+  <span class="keyword">try</span> {
+    <span class="keyword">return</span> JSON.parse(cleanText);
+  } <span class="keyword">catch</span> (e) {
+    console.error(<span class="string">"JSON Parse Error"</span>, e);
+    <span class="keyword">return</span> []; <span class="comment">// 解析失敗回傳空陣列</span>
+  }
+}
+                </div>
+            </div>
+        </section>
+
+
+        <!-- 6. Troubleshooting -->
+        <section id="troubleshoot">
+            <h2 class="section-title">排錯指南</h2>
+            <div class="card">
+                <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                    <thead>
+                        <tr style="background: var(--gray-100); text-align: left;">
+                            <th style="padding: 12px; border-bottom: 2px solid var(--gray-200);">錯誤訊息 / 狀況</th>
+                            <th style="padding: 12px; border-bottom: 2px solid var(--gray-200);">可能原因</th>
+                            <th style="padding: 12px; border-bottom: 2px solid var(--gray-200);">解決方法</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding: 12px; border-bottom: 1px solid var(--gray-200); color: var(--google-red);">Exception: 範圍中的列數不得少於 1</td>
+                            <td style="padding: 12px; border-bottom: 1px solid var(--gray-200);">搜尋結果為 0 筆，導致 <code>setValues</code> 寫入空陣列。</td>
+                            <td style="padding: 12px; border-bottom: 1px solid var(--gray-200);">套用上方的 <strong>Code Patch</strong> (saveResultsToUI)。</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px; border-bottom: 1px solid var(--gray-200); color: var(--google-red);">SyntaxError: Unexpected token</td>
+                            <td style="padding: 12px; border-bottom: 1px solid var(--gray-200);">AI 回傳了不乾淨的 JSON 格式（含 Markdown）。</td>
+                            <td style="padding: 12px; border-bottom: 1px solid var(--gray-200);">套用上方的 <strong>Code Patch</strong> (cleanAndParseJson)。</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px; border-bottom: 1px solid var(--gray-200);">按鈕按下去沒反應</td>
+                            <td style="padding: 12px; border-bottom: 1px solid var(--gray-200);">1. 函式名稱拼錯<br>2. 第一次執行尚未授權</td>
+                            <td style="padding: 12px; border-bottom: 1px solid var(--gray-200);">檢查 <code>Assign script</code> 名稱，或手動執行一次函式觸發授權視窗。</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+
+        <!-- 7. Deploy to GitHub Pages -->
+        <section id="deploy">
+            <h2 class="section-title">部署與分享 (GitHub Pages)</h2>
+            <div class="card">
+                <p>做好的這份 HTML 說明書，要怎麼分享給別人看？我們使用 GitHub Pages 免費託管。</p>
+                <ol class="step-list">
+                    <li class="step-item">
+                        <strong>準備檔案</strong>
+                        <p>將本頁面程式碼儲存為 <code>index.html</code> (檔名必須是 index)。</p>
+                    </li>
+                    <li class="step-item">
+                        <strong>建立 GitHub Repository</strong>
+                        <p>登入 GitHub，點擊右上角「+」→「New repository」。</p>
+                        <ul style="margin-left: 20px; font-size: 13px; color: var(--gray-700);">
+                            <li><strong>Repository name:</strong> 輸入專案名稱 (如 <code>ai-search-guide</code>)。</li>
+                            <li><strong>Visibility:</strong> 選擇 <code>Public</code>。</li>
+                            <li>點擊 <strong>Create repository</strong>。</li>
+                        </ul>
+                    </li>
+                    <li class="step-item">
+                        <strong>上傳檔案</strong>
+                        <p>在 Repository 頁面，點擊「uploading an existing file」，將你的 <code>index.html</code> 拖曳上傳，最後點擊「Commit changes」。</p>
+                    </li>
+                    <li class="step-item">
+                        <strong>開啟 Pages 功能</strong>
+                        <p>進入專案的 <strong>Settings</strong> (上方分頁) → 左側選單 <strong>Pages</strong>。</p>
+                        <ul style="margin-left: 20px; font-size: 13px; color: var(--gray-700);">
+                            <li><strong>Source:</strong> 選擇 <code>Deploy from a branch</code>。</li>
+                            <li><strong>Branch:</strong> 選擇 <code>main</code> (或 master) / <code>/root</code>。</li>
+                            <li>點擊 <strong>Save</strong>。</li>
+                        </ul>
+                    </li>
+                    <li class="step-item">
+                        <strong>取得網址</strong>
+                        <p>等待約 1 分鐘後，重整 Pages 頁面，上方會出現你的專屬網址：<br>
+                        <code>[https://你的帳號.github.io/ai-search-guide/](https://你的帳號.github.io/ai-search-guide/)</code></p>
+                        <div class="callout callout-success">
+                            <span>🎉 恭喜！你現在可以把這個網址分享給同學或同事了！</span>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+
+        <footer>
+            <p>Copyright © Force Cheng 2025/12/16</p>
+            <p style="margin-top: 8px; color: #999;">Designed ㄇfor Educational Purposes Only.</p>
+        </footer>
+
+
+    </main>
+
+
+    <script>
+        // Simple Sidebar Toggle Logic for Mobile
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+
+        // Active Link Highlight
+        const links = document.querySelectorAll('.nav-link');
+        links.forEach(link => {
+            link.addEventListener('click', function() {
+                links.forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+                // Close sidebar on mobile after click
+                if (window.innerWidth <= 768) {
+                    document.getElementById('sidebar').classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
